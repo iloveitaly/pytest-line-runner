@@ -1,10 +1,24 @@
+from __future__ import annotations
+
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pytest_line_runner.resolver import resolve_line_to_node_id
 
+from .version import __version__
 
-def pytest_load_initial_conftests(early_config, parser, args):
+if TYPE_CHECKING:
+    import pytest
+
+__all__ = ["__version__", "pytest_load_initial_conftests"]
+
+
+def pytest_load_initial_conftests(
+    early_config: pytest.Config,
+    parser: pytest.Parser,
+    args: list[str],
+) -> None:
     line_arg_pattern = re.compile(r"^(.+\.py):(\d+)$")
 
     for i, arg in enumerate(args):
@@ -21,5 +35,5 @@ def pytest_load_initial_conftests(early_config, parser, args):
         target_line = int(line_num_str)
         node_id = resolve_line_to_node_id(file_path, target_line)
 
-        if node_id:
+        if node_id is not None:
             args[i] = f"{file_path_str}::{node_id}"

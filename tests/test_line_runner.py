@@ -1,4 +1,7 @@
 import ast
+from pathlib import Path
+
+import pytest
 
 from pytest_line_runner.resolver import (
     _collect_test_entities,
@@ -8,7 +11,7 @@ from pytest_line_runner.resolver import (
 )
 
 
-def test_line_on_function_def(pytester):
+def test_line_on_function_def(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         def test_first():
@@ -24,7 +27,7 @@ def test_line_on_function_def(pytester):
     result.stdout.fnmatch_lines(["*test_first*"])
 
 
-def test_line_inside_function_body(pytester):
+def test_line_inside_function_body(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         def test_first():
@@ -41,7 +44,7 @@ def test_line_inside_function_body(pytester):
     result.stdout.fnmatch_lines(["*test_first*"])
 
 
-def test_line_between_tests_selects_previous(pytester):
+def test_line_between_tests_selects_previous(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         def test_first():
@@ -57,7 +60,7 @@ def test_line_between_tests_selects_previous(pytester):
     result.stdout.fnmatch_lines(["*test_first*"])
 
 
-def test_line_before_first_test_selects_first(pytester):
+def test_line_before_first_test_selects_first(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         import pytest
@@ -75,7 +78,7 @@ def test_line_before_first_test_selects_first(pytester):
     result.stdout.fnmatch_lines(["*test_first*"])
 
 
-def test_line_after_last_test_selects_last(pytester):
+def test_line_after_last_test_selects_last(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         def test_first():
@@ -91,7 +94,7 @@ def test_line_after_last_test_selects_last(pytester):
     result.stdout.fnmatch_lines(["*test_second*"])
 
 
-def test_class_method_by_line(pytester):
+def test_class_method_by_line(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         class TestFoo:
@@ -108,7 +111,7 @@ def test_class_method_by_line(pytester):
     result.stdout.fnmatch_lines(["*TestFoo::test_first*"])
 
 
-def test_class_definition_line_runs_all_tests(pytester):
+def test_class_definition_line_runs_all_tests(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         class TestFoo:
@@ -124,7 +127,7 @@ def test_class_definition_line_runs_all_tests(pytester):
     result.assert_outcomes(passed=2)
 
 
-def test_decorated_function(pytester):
+def test_decorated_function(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         import pytest
@@ -142,7 +145,7 @@ def test_decorated_function(pytester):
     result.assert_outcomes(skipped=1)
 
 
-def test_parametrized_test_runs_all_variants(pytester):
+def test_parametrized_test_runs_all_variants(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         import pytest
@@ -157,7 +160,7 @@ def test_parametrized_test_runs_all_variants(pytester):
     result.assert_outcomes(passed=3)
 
 
-def test_async_function(pytester):
+def test_async_function(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         import pytest
@@ -172,7 +175,7 @@ def test_async_function(pytester):
     result.assert_outcomes(passed=1)
 
 
-def test_normal_syntax_still_works(pytester):
+def test_normal_syntax_still_works(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         """
         def test_first():
@@ -188,12 +191,12 @@ def test_normal_syntax_still_works(pytester):
     result.stdout.fnmatch_lines(["*test_second*"])
 
 
-def test_nonexistent_file_passes_through(pytester):
+def test_nonexistent_file_passes_through(pytester: pytest.Pytester) -> None:
     result = pytester.runpytest("nonexistent.py:10")
     assert result.ret != 0
 
 
-def test_mixed_args(pytester):
+def test_mixed_args(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         test_file1="""
         def test_one():
@@ -209,7 +212,7 @@ def test_mixed_args(pytester):
     result.assert_outcomes(passed=2)
 
 
-def test_resolve_line_to_node_id_function():
+def test_resolve_line_to_node_id_function() -> None:
     source = """
 def test_first():
     assert True
@@ -227,7 +230,7 @@ def test_second():
     assert _find_nearest_entity(entities, 1) == "test_first"
 
 
-def test_collect_test_entities_with_class():
+def test_collect_test_entities_with_class() -> None:
     source = """
 class TestFoo:
     def test_first(self):
@@ -246,7 +249,7 @@ class TestFoo:
     ]
 
 
-def test_effective_start_line_with_decorator():
+def test_effective_start_line_with_decorator() -> None:
     source = """
 @pytest.mark.skip
 def test_decorated():
@@ -254,20 +257,22 @@ def test_decorated():
 """
     tree = ast.parse(source)
     func_node = tree.body[0]
+    assert isinstance(func_node, ast.FunctionDef)
     assert _effective_start_line(func_node) == 2
 
 
-def test_effective_start_line_without_decorator():
+def test_effective_start_line_without_decorator() -> None:
     source = """
 def test_normal():
     assert True
 """
     tree = ast.parse(source)
     func_node = tree.body[0]
+    assert isinstance(func_node, ast.FunctionDef)
     assert _effective_start_line(func_node) == 2
 
 
-def test_resolve_line_to_node_id_integration(tmp_path):
+def test_resolve_line_to_node_id_integration(tmp_path: Path) -> None:
     test_file = tmp_path / "test_sample.py"
     test_file.write_text(
         """
@@ -285,7 +290,7 @@ def test_second():
     assert resolve_line_to_node_id(test_file, 1) == "test_first"
 
 
-def test_nested_class():
+def test_nested_class() -> None:
     source = """
 class TestOuter:
     class TestInner:

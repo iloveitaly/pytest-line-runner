@@ -17,7 +17,7 @@ def resolve_line_to_node_id(file_path: Path, target_line: int) -> str | None:
 def _collect_test_entities(tree: ast.Module) -> list[tuple[int, str]]:
     entities = []
 
-    def _walk_body(body: list[ast.stmt], parent_name: str = ""):
+    def _walk_body(body: list[ast.stmt], parent_name: str = "") -> None:
         for node in body:
             if isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
                 class_line = _effective_start_line(node)
@@ -26,13 +26,12 @@ def _collect_test_entities(tree: ast.Module) -> list[tuple[int, str]]:
 
                 _walk_body(node.body, f"{class_name}::")
 
-            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if node.name.startswith("test_"):
-                    func_line = _effective_start_line(node)
-                    func_name = (
-                        f"{parent_name}{node.name}" if parent_name else node.name
-                    )
-                    entities.append((func_line, func_name))
+            elif isinstance(
+                node, (ast.FunctionDef, ast.AsyncFunctionDef)
+            ) and node.name.startswith("test_"):
+                func_line = _effective_start_line(node)
+                func_name = f"{parent_name}{node.name}" if parent_name else node.name
+                entities.append((func_line, func_name))
 
     _walk_body(tree.body)
     return sorted(entities, key=lambda x: x[0])
