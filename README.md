@@ -37,10 +37,11 @@ def test_addition():
     result = 1 + 1  # Line 3
     assert result == 2  # Line 4
 
-class TestCalculator:  # Line 6
-    def test_multiply(self):  # Line 7
-        result = 2 * 3  # Line 8
-        assert result == 6  # Line 9
+
+class TestCalculator:  # Line 7
+    def test_multiply(self):  # Line 8
+        result = 2 * 3  # Line 9
+        assert result == 6  # Line 10
 ```
 
 All of these commands work:
@@ -49,9 +50,9 @@ All of these commands work:
 pytest tests/test_example.py:2   # Runs test_addition (definition line)
 pytest tests/test_example.py:3   # Runs test_addition (inside function)
 pytest tests/test_example.py:4   # Runs test_addition (inside function)
-pytest tests/test_example.py:6   # Runs TestCalculator (class line)
-pytest tests/test_example.py:8   # Runs TestCalculator::test_multiply
+pytest tests/test_example.py:7   # Runs TestCalculator (class line)
 pytest tests/test_example.py:9   # Runs TestCalculator::test_multiply
+pytest tests/test_example.py:10  # Runs TestCalculator::test_multiply
 ```
 
 ## Features
