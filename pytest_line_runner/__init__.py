@@ -6,12 +6,10 @@ from typing import TYPE_CHECKING
 
 from pytest_line_runner.resolver import resolve_line_to_node_id
 
-from .version import __version__
+from .version import __version__ as __version__
 
 if TYPE_CHECKING:
     import pytest
-
-__all__ = ["__version__", "pytest_load_initial_conftests"]
 
 
 def pytest_load_initial_conftests(
